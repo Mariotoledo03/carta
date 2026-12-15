@@ -1,1 +1,519 @@
-<h1>Cargando...</h1>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para ti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f4ee;
+      --card: #fffdf9;
+      --text: #2c2623;
+      --muted: #766a63;
+      --accent: #a65d4f;
+      --accent-soft: #f2e4df;
+      --border: #e8dfd5;
+      --shadow: 0 12px 35px rgba(44, 38, 35, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at top right, #f3e8de 0%, transparent 45%),
+                        radial-gradient(circle at bottom left, #efe4db 0%, transparent 45%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+      line-height: 1.65;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 28px 24px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Barra de progreso superior */
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .progress-step {
+      height: 4px;
+      flex: 1;
+      background: var(--border);
+      border-radius: 99px;
+      transition: background 0.4s ease;
+    }
+
+    .progress-step.active {
+      background: var(--accent);
+    }
+
+    /* Pantallas / pasos */
+    .step {
+      display: none;
+      animation: fadeSlide 0.45s ease forwards;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    h1, h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 14px;
+    }
+
+    p {
+      font-size: 0.96rem;
+      color: #463e3a;
+      margin-bottom: 14px;
+      font-weight: 300;
+    }
+
+    .highlight {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--accent);
+      margin: 16px 0;
+      padding-left: 14px;
+      border-left: 2px solid var(--accent);
+    }
+
+    /* Icono decorativo portada */
+    .envelope-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+    }
+
+    /* Tarjetas interactivas (Recuerdos) */
+    .memory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0 8px;
+    }
+
+    .memory-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: #fdfaf5;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .memory-card:hover {
+      border-color: var(--accent);
+    }
+
+    .memory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .memory-toggle {
+      color: var(--accent);
+      font-size: 1.1rem;
+      transition: transform 0.25s ease;
+    }
+
+    .memory-card.open .memory-toggle {
+      transform: rotate(45deg);
+    }
+
+    .memory-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, margin-top 0.35s ease;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    .memory-card.open .memory-body {
+      max-height: 220px;
+      margin-top: 10px;
+    }
+
+    /* Lista de compromisos */
+    .promise-list {
+      list-style: none;
+      margin: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .promise-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #fdfaf5;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: #463e3a;
+    }
+
+    .promise-dot {
+      width: 8px;
+      height: 8px;
+      min-width: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 8px;
+    }
+
+    /* Reproductor Spotify */
+    .spotify-box {
+      margin: 18px 0;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    /* Firma */
+    .signature {
+      margin-top: 18px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      color: var(--text);
+    }
+
+    /* Botones de navegación */
+    .nav-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 26px;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 99px;
+      padding: 12px 22px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: #8f4d41;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- Barra de progreso -->
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-step active"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+      <div class="progress-step"></div>
+    </div>
+
+    <!-- ==========================================
+         PANTALLA 1: PORTADA
+         ========================================== -->
+    <section class="step active" data-step="0">
+      <div class="envelope-icon">✉</div>
+      <span class="tag">Para ti</span>
+      <!-- EDITA AQUÍ: Pon su nombre -->
+      <h1>Hola, [Su Nombre]</h1>
+      <p>
+        Hice este pequeño espacio solo para ti. No busca presionarte ni pedirte respuestas rápidas; solo quería decirte con calma algunas cosas que siento de verdad.
+      </p>
+      <p>
+        Léeelo cuando tengas un momento tranquilo.
+      </p>
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="nextStep()">Abrir carta</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 2: HONESTIDAD / DISCULPA
+         ========================================== -->
+    <section class="step" data-step="1">
+      <span class="tag">01 · Con honestidad</span>
+      <h2>Lo que estuve pensando</h2>
+      <!-- EDITA AQUÍ: Escribe con tus propias palabras qué reconoces sin dar excusas -->
+      <p>
+        Estos días me han servido para ver con más claridad en qué fallé y cuánto te lastimó. No quiero justificarme ni minimizar lo que pasó, porque tienes toda la razón en cómo te sientes.
+      </p>
+      <p>
+        Me importas demasiado como para hacer como si nada, y lo mínimo que mereces es que reconozca mis errores de frente.
+      </p>
+      <div class="highlight">
+        "No quiero solo decirte que lo siento, quiero demostrártelo con hechos."
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="prevStep()">Atrás</button>
+        <button class="btn btn-primary" onclick="nextStep()">Continuar</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 3: RECUERDOS INTERACTIVOS
+         ========================================== -->
+    <section class="step" data-step="2">
+      <span class="tag">02 · Lo que valoro</span>
+      <h2>Cosas que no olvido</h2>
+      <p class="hint">Toca cada tarjeta para leerla:</p>
+
+      <div class="memory-list">
+        <!-- EDITA AQUÍ: Recuerdo 1 -->
+        <div class="memory-card" onclick="toggleMemory(this)">
+          <div class="memory-header">
+            <span>Tu forma de ser conmigo</span>
+            <span class="memory-toggle">+</span>
+          </div>
+          <div class="memory-body">
+            Escribe aquí un detalle específico que admiras de ella o cómo te hace sentir cuando están juntos.
+          </div>
+        </div>
+
+        <!-- EDITA AQUÍ: Recuerdo 2 -->
+        <div class="memory-card" onclick="toggleMemory(this)">
+          <div class="memory-header">
+            <span>Aquel día que...</span>
+            <span class="memory-toggle">+</span>
+          </div>
+          <div class="memory-body">
+            Escribe aquí un recuerdo concreto de los dos (una salida, una risa, una plática tarde) que significó mucho para ti.
+          </div>
+        </div>
+
+        <!-- EDITA AQUÍ: Recuerdo 3 -->
+        <div class="memory-card" onclick="toggleMemory(this)">
+          <div class="memory-header">
+            <span>Lo que más extraño</span>
+            <span class="memory-toggle">+</span>
+          </div>
+          <div class="memory-body">
+            Escribe algo cotidiano de ella que extrañas (su voz, sus mensajes, caminar juntos, etc.).
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="prevStep()">Atrás</button>
+        <button class="btn btn-primary" onclick="nextStep()">Continuar</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 4: COMPROMISOS REALES
+         ========================================== -->
+    <section class="step" data-step="3">
+      <span class="tag">03 · De aquí en adelante</span>
+      <h2>Lo que quiero cuidar</h2>
+      <p>
+        Si decidimos darnos una oportunidad, no quiero que sea repetir lo mismo. Quiero empezar cambiando cosas reales:
+      </p>
+
+      <!-- EDITA AQUÍ: Pon 3 compromisos concretos y reales relacionados con lo que pasó -->
+      <ul class="promise-list">
+        <li class="promise-item">
+          <span class="promise-dot"></span>
+          <span>Escucharte con paciencia y sin ponerme a la defensiva cuando algo te moleste.</span>
+        </li>
+        <li class="promise-item">
+          <span class="promise-dot"></span>
+          <span>Cuidar más los detalles y el tiempo de calidad que compartimos.</span>
+        </li>
+        <li class="promise-item">
+          <span class="promise-dot"></span>
+          <span>Hablar siempre con claridad y demostrarte con acciones cuánto te valoro.</span>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="prevStep()">Atrás</button>
+        <button class="btn btn-primary" onclick="nextStep()">Última parte</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 5: CIERRE Y CANCIÓN
+         ========================================== -->
+    <section class="step" data-step="4">
+      <span class="tag">04 · Sin presión</span>
+      <h2>A tu ritmo</h2>
+      <!-- EDITA AQUÍ: Mensaje final -->
+      <p>
+        Te quiero mucho y me encantaría poder volver a intentarlo contigo, hacerlo mejor y cuidar lo nuestro como se merece.
+      </p>
+      <p>
+        No tienes que responderme hoy. Tómate el tiempo que necesites; cuando quieras platicar, aquí voy a estar.
+      </p>
+
+      <!-- EDITA AQUÍ (OPCIONAL): Canción de Spotify.
+           Para cambiar la canción, en Spotify da clic en Compartir -> Copiar enlace de canción.
+           El enlace tiene un código después de "/track/" (antes del "?"). Pega ese código abajo.
+           Si NO quieres poner canción, simplemente borra todo este bloque <div class="spotify-box">...</div> -->
+      <div class="spotify-box">
+        <iframe
+          style="border-radius:12px"
+          src="https://open.spotify.com/embed/track/PON_AQUI_EL_ID_DE_LA_CANCION?utm_source=generator&theme=0"
+          width="100%"
+          height="152"
+          frameborder="0"
+          allowfullscreen=""
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy">
+        </iframe>
+      </div>
+
+      <!-- EDITA AQUÍ: Tu nombre -->
+      <div class="signature">— Con cariño, Mario</div>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="prevStep()">Atrás</button>
+        <button class="btn btn-primary" onclick="goToStep(0)">Leer de nuevo</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentStep = 0;
+    const steps = document.querySelectorAll('.step');
+    const progressSteps = document.querySelectorAll('.progress-step');
+
+    function updateUI() {
+      steps.forEach((step, index) => {
+        step.classList.toggle('active', index === currentStep);
+      });
+
+      progressSteps.forEach((bar, index) => {
+        bar.classList.toggle('active', index <= currentStep);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextStep() {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        updateUI();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        updateUI();
+      }
+    }
+
+    function goToStep(stepIndex) {
+      currentStep = stepIndex;
+      updateUI();
+    }
+
+    function toggleMemory(card) {
+      card.classList.toggle('open');
+    }
+  </script>
+</body>
+</html>
